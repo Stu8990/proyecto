@@ -1,0 +1,18 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (NUNCA subir)
+.env
+.env.local
+
+# Base de datos SQLite local
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Prisma client generado
+node_modules/.prisma/
+
+# Logs
+*.log

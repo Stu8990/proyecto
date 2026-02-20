@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npx prisma migrate:*)",
+      "Bash(node prisma/seed.js:*)",
+      "Bash(timeout 5 node:*)"
+    ]
+  }
+}

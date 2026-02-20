@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(cuid())
+  name       String
+  email      String   @unique
+  password   String
+  createdAt  DateTime @default(now())
+
+  incomeSources      IncomeSource[]
+  expenseCategories  ExpenseCategory[]
+  transactions       Transaction[]
+  funds              Fund[]
+  monthlyBudgets     MonthlyBudget[]
+}
+
+model IncomeSource {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  amount    Float
+  isFixed   Boolean  @default(true)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ExpenseCategory {
+  id        String  @id @default(cuid())
+  userId    String
+  name      String
+  type      String  // 'fixed' | 'variable' | 'fund'
+  budget    Float
+  color     String  @default("#6366f1")
+  icon      String  @default("📦")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String
+  categoryId  String?
+  fundId      String?
+  type        String   // 'income' | 'expense' | 'fund_deposit' | 'fund_withdrawal'
+  amount      Float
+  description String   @default("")
+  date        DateTime @default(now())
+  month       Int
+  year        Int
+  isRecurring Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category ExpenseCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+}
+
+model Fund {
+  id             String   @id @default(cuid())
+  userId         String
+  name           String
+  targetMonthly  Float    @default(0)
+  currentBalance Float    @default(0)
+  totalSaved     Float    @default(0)
+  color          String   @default("#10b981")
+  icon           String   @default("💰")
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MonthlyBudget {
+  id            String  @id @default(cuid())
+  userId        String
+  month         Int
+  year          Int
+  totalIncome   Float   @default(0)
+  totalExpenses Float   @default(0)
+  totalSaved    Float   @default(0)
+  notes         String  @default("")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, month, year])
+}
